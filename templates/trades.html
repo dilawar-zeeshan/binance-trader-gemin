@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-8 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gradient">Trade History</h1>
+    <a href="{{ url_for('dashboard.home') }}" class="btn bg-gray-800 hover:bg-gray-700 text-sm">Back to Dashboard</a>
+</div>
+
+<div class="card bg-gray-800/50">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="text-gray-500 text-sm border-b border-gray-700">
+                    <th class="pb-4">Timestamp</th>
+                    <th class="pb-4">Symbol</th>
+                    <th class="pb-4">Side</th>
+                    <th class="pb-4">Amount</th>
+                    <th class="pb-4">Price</th>
+                    <th class="pb-4">P/L (USDT)</th>
+                    <th class="pb-4">Status</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm divide-y divide-gray-800">
+                {% for trade in trades %}
+                <tr class="hover:bg-gray-700/30 transition">
+                    <td class="py-4 text-gray-400">{{ trade.timestamp }}</td>
+                    <td class="py-4 font-bold">{{ trade.symbol }}</td>
+                    <td class="py-4 {{ 'text-green-400' if trade.side == 'BUY' else 'text-red-400' }}">{{ trade.side }}</td>
+                    <td class="py-4">{{ trade.amount }}</td>
+                    <td class="py-4">${{ "{:,.2f}".format(trade.price) }}</td>
+                    <td class="py-4 {{ 'text-green-400' if trade.profit_loss and trade.profit_loss > 0 else 'text-red-400' if trade.profit_loss and trade.profit_loss < 0 else 'text-gray-500' }}">
+                        {{ "${:,.2f}".format(trade.profit_loss) if trade.profit_loss else "-" }}
+                    </td>
+                    <td class="py-4">
+                        <span class="px-3 py-1 rounded-full bg-blue-900/30 text-blue-300 text-xs border border-blue-800">
+                            {{ trade.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="py-12 text-center text-gray-500 italic">No trade logs found in the database.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

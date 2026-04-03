@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-10 text-center lg:text-left">
+    <h1 class="text-4xl font-extrabold tracking-tight text-gradient mb-2">Portfolio Overview</h1>
+    <p class="text-gray-400 font-medium">Monitoring your autonomous AI trading agent.</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+    <!-- Balance Card -->
+    <div class="card overflow-visible">
+        <div class="absolute -top-4 -right-4 w-20 h-20 bg-primary/10 rounded-full blur-2xl"></div>
+        <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-6">Total Portfolio (USDT)</h3>
+        <div class="text-4xl font-bold mb-2">
+            {% if balance.error %}
+                <span class="text-xs text-danger">Connection Error</span>
+            {% else %}
+                ${{ "{:,.2f}".format(balance.total_usdt if balance.total_usdt else 0) }}
+            {% endif %}
+        </div>
+        <div class="flex items-center text-[10px] text-gray-500">
+            <span class="mr-2">Idle USDT: ${{ "{:,.2f}".format(balance.usdt_balance if balance.usdt_balance else 0) }}</span>
+            {% if balance.error %}
+                <span class="text-danger italic">{{ balance.error[:30] }}...</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Agent Status -->
+    <div class="card">
+        <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-6">Agent Control</h3>
+        <div class="flex items-center justify-between mb-8">
+            <span class="status-pill {{ 'bg-secondary/20 text-secondary border border-secondary/30 animate-glow' if agent_status.is_active else 'bg-danger/20 text-danger border border-danger/30' }}">
+                {{ "Running" if agent_status.is_active else "Paused" }}
+            </span>
+            <div class="h-2 w-2 rounded-full {{ 'bg-secondary' if agent_status.is_active else 'bg-danger' }}"></div>
+        </div>
+        <form action="{{ url_for('dashboard.toggle_agent') }}" method="POST">
+            <button type="submit" class="btn {{ 'bg-danger/10 text-danger hover:bg-danger/20 border border-danger/30' if agent_status.is_active else 'btn-primary' }} w-full font-bold">
+                {{ "Emergency Pause" if agent_status.is_active else "Start Agent" }}
+            </button>
+        </form>
+    </div>
+
+    <!-- Stats -->
+    <div class="card lg:col-span-2">
+        <div class="grid grid-cols-2 gap-4 h-full">
+            <div class="border-r border-gray-800 pr-4">
+                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4">Trades (24h)</h3>
+                <div class="text-3xl font-bold">0</div>
+                <p class="text-[10px] text-gray-600 mt-2">Safety Limit: 2 per day</p>
+            </div>
+            <div class="pl-4">
+                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-4">AI Confidence</h3>
+                <div class="text-3xl font-bold text-primary">0%</div>
+                <p class="text-[10px] text-gray-600 mt-2">Avg. Decision quality</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+    <!-- Manual Execution -->
+    <div class="lg:col-span-1">
+        <div class="card h-full bg-primary/5 border-primary/20">
+            <h2 class="text-xl font-bold mb-8 flex items-center">
+                <span class="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center mr-3 text-sm">⚡</span>
+                Manual Execution
+            </h2>
+            <form action="{{ url_for('dashboard.manual_trade') }}" method="POST" class="space-y-6">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Target Symbol</label>
+                    <input type="text" name="symbol" placeholder="BTC/USDT" required class="bg-gray-950/50 border-gray-800 py-3 text-sm rounded-xl px-4 w-full text-white placeholder-gray-700">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Side</label>
+                        <select name="side" class="w-full bg-gray-950/50 border border-gray-800 rounded-xl px-4 py-3 text-sm text-white">
+                            <option value="BUY">BUY</option>
+                            <option value="SELL">SELL</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Amount (USDT)</label>
+                        <input type="number" name="amount" step="0.01" placeholder="50.00" required class="bg-gray-950/50 border-gray-800 py-3 text-sm rounded-xl px-4 w-full text-white placeholder-gray-700">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-full py-4 text-xs">Execute Market Order</button>
+            </form>
+            
+            <div class="mt-8 pt-6 border-t border-gray-800/50">
+                <form action="{{ url_for('dashboard.close_all') }}" method="POST" onsubmit="return confirm('Emergency Liquidation: SELL ALL to USDT?');">
+                    <button type="submit" class="w-full text-xs font-bold text-danger/60 hover:text-danger hover:underline transition uppercase tracking-tighter">
+                        Panic Button: Close All Positions
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Stream -->
+    <div class="lg:col-span-2 space-y-6">
+        <div class="flex items-center justify-between px-2">
+            <h2 class="text-xl font-bold">Activity Stream</h2>
+            <a href="/trades" class="text-xs font-bold text-primary hover:underline uppercase tracking-widest">History Log</a>
+        </div>
+        
+        {% for trade in recent_trades %}
+        <div class="card p-6 flex flex-col sm:flex-row items-center justify-between border-l-4 {{ 'border-l-secondary' if trade.side == 'BUY' else 'border-l-danger' }}">
+            <div class="flex items-center space-x-4 mb-4 sm:mb-0">
+                <div class="w-12 h-12 rounded-2xl bg-gray-900 border border-gray-800 flex items-center justify-center font-bold text-lg">
+                    {{ trade.symbol[:1] }}
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg leading-tight">{{ trade.symbol }}</h3>
+                    <p class="text-xs text-gray-500">{{ trade.timestamp }}</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <div class="text-xs font-bold {{ 'text-secondary' if trade.side == 'BUY' else 'text-danger' }} uppercase mb-1">
+                    {{ trade.side }} Executed
+                </div>
+                <div class="text-sm font-bold">{{ "{:,.8f}".format(trade.amount) }} {{ trade.symbol.split('/')[0] }}</div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card py-16 text-center text-gray-600 italic">
+            No activity tracked yet. Waiting for market opportunities.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

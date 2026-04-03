@@ -1,0 +1,110 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --bg-dark: #07090f;
+    --bg-card: rgba(22, 28, 45, 0.4);
+    --primary: #4f46e5;
+    --secondary: #10b981;
+    --danger: #ef4444;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border-glass: rgba(255, 255, 255, 0.05);
+}
+
+/* Base Styles */
+body {
+    background: radial-gradient(circle at top right, #1e1b4b, #07090f) !important;
+    color: var(--text-main);
+    font-family: 'Outfit', sans-serif;
+}
+
+/* Tailwind Overrides for exact colors */
+.bg-primary { background-color: var(--primary) !important; }
+.text-primary { color: var(--primary) !important; }
+.bg-secondary { background-color: var(--secondary) !important; }
+.text-secondary { color: var(--secondary) !important; }
+.bg-danger { background-color: var(--danger) !important; }
+.text-danger { color: var(--danger) !important; }
+
+/* Glassmorphism Header */
+nav {
+    background: rgba(7, 9, 15, 0.6);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-glass);
+    padding: 1rem 0;
+}
+
+/* Premium Card Design */
+.card {
+    background: var(--bg-card);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-glass);
+    border-radius: 1.5rem;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card:hover {
+    transform: translateY(-5px) scale(1.01);
+    background: rgba(30, 41, 59, 0.6);
+    border-color: rgba(79, 70, 229, 0.3);
+}
+
+/* Buttons */
+.btn {
+    border-radius: 1rem;
+    padding: 1rem 2rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: none;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(79, 70, 229, 0.2);
+}
+
+.btn-primary:hover {
+    box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+    filter: brightness(1.1);
+}
+
+/* Status Indicator */
+.status-pill {
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+/* Animations */
+@keyframes glow {
+    0%, 100% { box-shadow: 0 0 5px rgba(16, 185, 129, 0.2); }
+    50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); }
+}
+
+.animate-glow {
+    animation: glow 3s infinite ease-in-out;
+}
+
+/* Responsive Overrides */
+@media (max-width: 768px) {
+    .card { padding: 1.5rem; }
+}
+
+/* Typography Gradient */
+.text-gradient {
+    background: linear-gradient(135deg, #a5b4fc 0%, #34d399 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}

@@ -1,0 +1,6 @@
+flask
+supabase
+ccxt
+google-generativeai
+python-dotenv
+flask-login
